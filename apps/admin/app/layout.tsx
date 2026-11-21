@@ -22,6 +22,7 @@ import {
   clerkAdminIsConfigured,
   isLocalDemoModeEnabled,
 } from "@/lib/admin-authorization";
+import { getClerkDeploymentEnvironment } from "@/lib/clerk-config";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -43,8 +44,9 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const clerkConfigured = clerkAdminIsConfigured();
+  const deploymentEnvironment = getClerkDeploymentEnvironment();
   const demoMode = isLocalDemoModeEnabled();
+  const clerkConfigured = clerkAdminIsConfigured() && !demoMode;
 
   return (
     <html
@@ -119,7 +121,9 @@ export default function RootLayout({
               <h1 className="text-xl font-semibold">Admin sign-in unavailable</h1>
               <p className="text-sm text-muted-foreground" role="alert">
                 Configure a matching Clerk key pair and trusted administrator IDs
-                for this environment. Production must use Clerk Production keys.
+                for this deployment.
+                {deploymentEnvironment === "production" &&
+                  " Production must use Clerk Production keys."}
               </p>
             </section>
           </main>

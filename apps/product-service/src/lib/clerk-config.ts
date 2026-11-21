@@ -1,9 +1,28 @@
-export function getClerkVerificationKeys(
+export type ClerkDeploymentEnvironment =
+  | "production"
+  | "preview"
+  | "development";
+
+export function getClerkDeploymentEnvironment(
+  vercelEnv = process.env.VERCEL_ENV,
   nodeEnv = process.env.NODE_ENV,
+): ClerkDeploymentEnvironment {
+  if (
+    vercelEnv === "production" ||
+    vercelEnv === "preview" ||
+    vercelEnv === "development"
+  ) {
+    return vercelEnv;
+  }
+  return nodeEnv === "production" ? "production" : "development";
+}
+
+export function getClerkVerificationKeys(
+  environment = getClerkDeploymentEnvironment(),
   secretKey = process.env.CLERK_SECRET_KEY,
   jwtKey = process.env.CLERK_JWT_KEY,
 ): { secretKey: string; jwtKey?: string } | { jwtKey: string } | null {
-  if (nodeEnv === "production") {
+  if (environment === "production") {
     return secretKey?.startsWith("sk_live_") &&
       secretKey.length > "sk_live_".length
       ? { secretKey }
@@ -17,13 +36,14 @@ export function getClerkVerificationKeys(
 }
 
 export function isLocalDemoModeEnabled(
-  nodeEnv = process.env.NODE_ENV,
+  environment = getClerkDeploymentEnvironment(),
   secretKey = process.env.CLERK_SECRET_KEY,
   jwtKey = process.env.CLERK_JWT_KEY,
 ): boolean {
   return (
-    nodeEnv !== "production" &&
-    (process.env.DEMO_MODE === "true" || !getClerkVerificationKeys(nodeEnv, secretKey, jwtKey))
+    environment === "development" &&
+    (process.env.DEMO_MODE === "true" ||
+      !getClerkVerificationKeys(environment, secretKey, jwtKey))
   );
 }
 

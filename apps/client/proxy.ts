@@ -6,8 +6,8 @@ import {
 } from "next/server";
 import {
   isClientClerkConfigured,
-  isLocalDemoModeEnabled,
-} from "./app/lib/clerk-config";
+} from "./app/lib/clerk-server-config";
+import { isLocalDemoModeEnabled } from "./app/lib/demo-mode";
 
 const protectedPaths = ["/inspection", "/messages", "/profile"];
 

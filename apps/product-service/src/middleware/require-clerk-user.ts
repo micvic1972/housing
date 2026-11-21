@@ -23,6 +23,9 @@ export async function requireClerkUser(
     authorization.startsWith("Bearer demo:")
   ) {
     const demo = getDemoTokenRoleAndUser(authorization);
+    if (demo && !isLocalDemoModeEnabled()) {
+      return reply.code(401).send({ error: "Sign-in required" });
+    }
     if (demo?.role === "student") {
       request.clerkUserId = demo.userId;
       return;

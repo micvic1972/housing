@@ -1,31 +1,18 @@
-export function isClerkKeyPairAllowed(
-  publishableKey: string | undefined,
-  secretKey: string | undefined,
-  nodeEnv = process.env.NODE_ENV,
-): boolean {
-  const publishableMode = publishableKey?.match(/^pk_(test|live)_.+/)?.[1];
-  const secretMode = secretKey?.match(/^sk_(test|live)_.+/)?.[1];
+import "server-only";
+import { isClerkKeyPairAllowed } from "./clerk-config";
+import { isLocalDemoModeEnabled } from "./demo-mode";
 
-  if (!publishableMode || publishableMode !== secretMode) return false;
-  return nodeEnv !== "production" || publishableMode === "live";
-}
+export { isClerkKeyPairAllowed } from "./clerk-config";
+export { isLocalDemoModeEnabled } from "./demo-mode";
 
 export function configuredAdminIds(): string[] {
-  return (process.env.CLERK_ADMIN_USER_IDS ?? "demo-admin")
+  return (
+    process.env.CLERK_ADMIN_USER_IDS ??
+    (isLocalDemoModeEnabled() ? "demo-admin" : "")
+  )
     .split(",")
     .map((id) => id.trim())
     .filter(Boolean);
-}
-
-export function isLocalDemoModeEnabled(): boolean {
-  return (
-    process.env.NODE_ENV !== "production" &&
-    (process.env.DEMO_MODE === "true" ||
-      !isClerkKeyPairAllowed(
-        process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY,
-        process.env.CLERK_SECRET_KEY,
-      ))
-  );
 }
 
 export function clerkAdminIsConfigured(): boolean {
@@ -38,5 +25,5 @@ export function clerkAdminIsConfigured(): boolean {
 }
 
 export function isAdminUser(userId: string): boolean {
-  return configuredAdminIds().includes(userId) || userId === "demo-admin";
+  return configuredAdminIds().includes(userId);
 }

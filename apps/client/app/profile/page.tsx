@@ -1,8 +1,6 @@
 import Link from "next/link";
-import {
-  isClientClerkConfigured,
-  isLocalDemoModeEnabled,
-} from "../lib/clerk-config";
+import { isClientClerkConfigured } from "../lib/clerk-server-config";
+import { isLocalDemoModeEnabled } from "../lib/demo-mode";
 import ProfileContent from "./ProfileContent";
 import styles from "./page.module.css";
 

@@ -41,12 +41,14 @@ function createToken(
 test("Clerk middleware verifies signatures, parties, expiry, and server-side admin IDs", async (t) => {
   const previous = {
     nodeEnv: process.env.NODE_ENV,
+    vercelEnv: process.env.VERCEL_ENV,
     secretKey: process.env.CLERK_SECRET_KEY,
     jwtKey: process.env.CLERK_JWT_KEY,
     authorizedParties: process.env.CLERK_AUTHORIZED_PARTIES,
     adminIds: process.env.CLERK_ADMIN_USER_IDS,
   };
   process.env.NODE_ENV = "test";
+  delete process.env.VERCEL_ENV;
   delete process.env.CLERK_SECRET_KEY;
   process.env.CLERK_JWT_KEY = jwtKey;
   process.env.CLERK_AUTHORIZED_PARTIES =
@@ -64,6 +66,8 @@ test("Clerk middleware verifies signatures, parties, expiry, and server-side adm
     await app.close();
     if (previous.nodeEnv === undefined) delete process.env.NODE_ENV;
     else process.env.NODE_ENV = previous.nodeEnv;
+    if (previous.vercelEnv === undefined) delete process.env.VERCEL_ENV;
+    else process.env.VERCEL_ENV = previous.vercelEnv;
     if (previous.secretKey === undefined) delete process.env.CLERK_SECRET_KEY;
     else process.env.CLERK_SECRET_KEY = previous.secretKey;
     if (previous.jwtKey === undefined) delete process.env.CLERK_JWT_KEY;
@@ -120,12 +124,14 @@ test("Clerk middleware verifies signatures, parties, expiry, and server-side adm
 test("production middleware rejects test Clerk secret configuration", async (t) => {
   const previous = {
     nodeEnv: process.env.NODE_ENV,
+    vercelEnv: process.env.VERCEL_ENV,
     secretKey: process.env.CLERK_SECRET_KEY,
     jwtKey: process.env.CLERK_JWT_KEY,
     authorizedParties: process.env.CLERK_AUTHORIZED_PARTIES,
     adminIds: process.env.CLERK_ADMIN_USER_IDS,
   };
   process.env.NODE_ENV = "production";
+  delete process.env.VERCEL_ENV;
   process.env.CLERK_SECRET_KEY = "sk_test_synthetic";
   delete process.env.CLERK_JWT_KEY;
   process.env.CLERK_AUTHORIZED_PARTIES = "https://student.example.test";
@@ -142,6 +148,8 @@ test("production middleware rejects test Clerk secret configuration", async (t) 
     await app.close();
     if (previous.nodeEnv === undefined) delete process.env.NODE_ENV;
     else process.env.NODE_ENV = previous.nodeEnv;
+    if (previous.vercelEnv === undefined) delete process.env.VERCEL_ENV;
+    else process.env.VERCEL_ENV = previous.vercelEnv;
     if (previous.secretKey === undefined) delete process.env.CLERK_SECRET_KEY;
     else process.env.CLERK_SECRET_KEY = previous.secretKey;
     if (previous.jwtKey === undefined) delete process.env.CLERK_JWT_KEY;
@@ -160,15 +168,72 @@ test("production middleware rejects test Clerk secret configuration", async (t) 
   assert.equal((await app.inject("/admin")).statusCode, 503);
 });
 
+test("production middleware rejects local demo tokens", async (t) => {
+  const previous = {
+    nodeEnv: process.env.NODE_ENV,
+    vercelEnv: process.env.VERCEL_ENV,
+    secretKey: process.env.CLERK_SECRET_KEY,
+    jwtKey: process.env.CLERK_JWT_KEY,
+    authorizedParties: process.env.CLERK_AUTHORIZED_PARTIES,
+    adminIds: process.env.CLERK_ADMIN_USER_IDS,
+  };
+  process.env.NODE_ENV = "production";
+  process.env.VERCEL_ENV = "production";
+  process.env.CLERK_SECRET_KEY = "sk_live_synthetic";
+  delete process.env.CLERK_JWT_KEY;
+  process.env.CLERK_AUTHORIZED_PARTIES = "https://student.example.test";
+  process.env.CLERK_ADMIN_USER_IDS = "user_admin";
+
+  const app = Fastify({ logger: false });
+  app.get("/student", { preHandler: requireClerkUser }, async () => ({
+    ok: true,
+  }));
+  app.get("/admin", { preHandler: requireClerkAdmin }, async () => ({
+    ok: true,
+  }));
+  t.after(async () => {
+    await app.close();
+    if (previous.nodeEnv === undefined) delete process.env.NODE_ENV;
+    else process.env.NODE_ENV = previous.nodeEnv;
+    if (previous.vercelEnv === undefined) delete process.env.VERCEL_ENV;
+    else process.env.VERCEL_ENV = previous.vercelEnv;
+    if (previous.secretKey === undefined) delete process.env.CLERK_SECRET_KEY;
+    else process.env.CLERK_SECRET_KEY = previous.secretKey;
+    if (previous.jwtKey === undefined) delete process.env.CLERK_JWT_KEY;
+    else process.env.CLERK_JWT_KEY = previous.jwtKey;
+    if (previous.authorizedParties === undefined) {
+      delete process.env.CLERK_AUTHORIZED_PARTIES;
+    } else {
+      process.env.CLERK_AUTHORIZED_PARTIES = previous.authorizedParties;
+    }
+    if (previous.adminIds === undefined)
+      delete process.env.CLERK_ADMIN_USER_IDS;
+    else process.env.CLERK_ADMIN_USER_IDS = previous.adminIds;
+  });
+
+  const student = await app.inject({
+    url: "/student",
+    headers: { authorization: "Bearer demo:student:demo-student" },
+  });
+  const admin = await app.inject({
+    url: "/admin",
+    headers: { authorization: "Bearer demo:admin:demo-admin" },
+  });
+  assert.equal(student.statusCode, 401);
+  assert.equal(admin.statusCode, 401);
+});
+
 test("local demo mode accepts demo student and admin tokens", async (t) => {
   const previous = {
     nodeEnv: process.env.NODE_ENV,
+    vercelEnv: process.env.VERCEL_ENV,
     secretKey: process.env.CLERK_SECRET_KEY,
     jwtKey: process.env.CLERK_JWT_KEY,
     authorizedParties: process.env.CLERK_AUTHORIZED_PARTIES,
     adminIds: process.env.CLERK_ADMIN_USER_IDS,
   };
   process.env.NODE_ENV = "development";
+  process.env.VERCEL_ENV = "development";
   delete process.env.CLERK_SECRET_KEY;
   delete process.env.CLERK_JWT_KEY;
   delete process.env.CLERK_AUTHORIZED_PARTIES;
@@ -185,6 +250,8 @@ test("local demo mode accepts demo student and admin tokens", async (t) => {
     await app.close();
     if (previous.nodeEnv === undefined) delete process.env.NODE_ENV;
     else process.env.NODE_ENV = previous.nodeEnv;
+    if (previous.vercelEnv === undefined) delete process.env.VERCEL_ENV;
+    else process.env.VERCEL_ENV = previous.vercelEnv;
     if (previous.secretKey === undefined) delete process.env.CLERK_SECRET_KEY;
     else process.env.CLERK_SECRET_KEY = previous.secretKey;
     if (previous.jwtKey === undefined) delete process.env.CLERK_JWT_KEY;

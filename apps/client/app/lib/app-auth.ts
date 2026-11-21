@@ -1,5 +1,5 @@
 import { useAuth as useClerkAuth } from "@clerk/nextjs";
-import { isLocalDemoModeEnabled } from "./clerk-config";
+import { isLocalDemoModeEnabled } from "./demo-mode";
 
 export type AppAuthRole = "student" | "admin";
 

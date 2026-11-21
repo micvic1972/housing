@@ -18,6 +18,9 @@ export async function requireClerkAdmin(
     authorization.startsWith("Bearer demo:")
   ) {
     const demo = getDemoTokenRoleAndUser(authorization);
+    if (demo && !isLocalDemoModeEnabled()) {
+      return reply.code(401).send({ error: "Admin authentication required" });
+    }
     if (demo?.role === "admin") {
       request.clerkUserId = demo.userId;
       return;

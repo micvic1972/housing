@@ -8,8 +8,9 @@ service-role key stay server-side.
 
 ## Local configuration
 
-1. Create/configure a Clerk application and set its publishable key and secret
-   key in `apps/admin/.env.local`. Preserve existing settings in that file.
+1. Use the existing Clerk application and set its matching publishable and
+   secret keys in `apps/admin/.env.local`. Preserve existing settings in that
+   file.
 2. Add the trusted Clerk user ID(s) allowed to administer UniNest to
    `CLERK_ADMIN_USER_IDS` in both the admin and product-service environment.
    Do not use a role value supplied by the browser.
@@ -37,6 +38,22 @@ service-role key stay server-side.
 Clerk sign-in alone does not grant admin access. Keep the account allowlist
 limited to trusted administrators, and disable public sign-up in Clerk if
 account creation should be invitation-only.
+
+## Vercel environments
+
+Set `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY` separately in
+each Vercel project. Production must use a matching live pair from the existing
+Clerk instance. Preview may use a matching test pair or live pair; `NODE_ENV`
+alone does not identify a Production deployment. The admin project also needs
+`CLERK_ADMIN_USER_IDS` and `PRODUCT_SERVICE_API_URL`. If a Preview uses test
+keys, it must call a separate product-service configured for that same Clerk
+test instance. If a Preview uses the production Render service, allowlist only
+its trusted origin in `CLERK_AUTHORIZED_PARTIES` and `CORS_ALLOWED_ORIGINS`.
+The production Render service accepts only a live secret.
+
+Next.js embeds `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` in the frontend during the
+build. Redeploy after changing it in Vercel. Never place `CLERK_SECRET_KEY` in
+a `NEXT_PUBLIC_` variable or expose it in browser code.
 
 The product service does not create Storage buckets. Before uploading, an owner
 must configure an existing public bucket in the same Supabase project as

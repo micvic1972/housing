@@ -32,6 +32,40 @@ routes redirect to a setup message rather than exposing the placeholder pages.
 For the default local product-service port, set
 `NEXT_PUBLIC_API_URL=http://localhost:4000` in `.env.local`.
 
+### Vercel Clerk environment configuration
+
+Vercel sets `NODE_ENV=production` for both Production and Preview builds. Key
+policy therefore uses `VERCEL_ENV`: Production deployments require matching
+`pk_live_` and `sk_live_` keys; Preview deployments may use a matching test pair
+or a matching live pair. Local demo authentication is enabled only in local
+development and is never enabled for Vercel Preview or Production.
+
+Configure these variables separately for the `delta-housing` and
+`delta-housing-admin` Vercel projects. For each deployment, the publishable key
+and secret key must come from the same existing Clerk instance. Production
+frontend secret keys must also match `CLERK_SECRET_KEY` on
+`delta-housing.onrender.com`.
+
+The production client needs `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`,
+`CLERK_SECRET_KEY`, and `NEXT_PUBLIC_API_URL=https://delta-housing.onrender.com`.
+The production admin additionally needs `CLERK_ADMIN_USER_IDS` (real Clerk user
+IDs) and `PRODUCT_SERVICE_API_URL=https://delta-housing.onrender.com`. On Render,
+set the matching `CLERK_SECRET_KEY`, `CLERK_ADMIN_USER_IDS`,
+`CLERK_AUTHORIZED_PARTIES` for the student and admin origins, and
+`CORS_ALLOWED_ORIGINS` for those origins. Leave demo mode disabled.
+
+For Preview deployments, use either matching live keys if the preview should use
+the production Render API, or matching test keys with a separate preview
+product-service configured with that same test instance and the preview app
+origins. If a Preview uses the production Render API, add only its trusted
+preview origin(s) to that service's `CLERK_AUTHORIZED_PARTIES` and
+`CORS_ALLOWED_ORIGINS`. A test-key preview cannot authenticate against the
+production Render service, which intentionally accepts only live Clerk keys.
+
+Next.js inlines `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` into the frontend at build
+time. After changing or correcting it in Vercel, redeploy (rebuild) the affected
+deployment; changing only a runtime variable does not update an existing build.
+
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.

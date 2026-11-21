@@ -18,6 +18,9 @@ import { UserButton } from "@clerk/nextjs";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  isLocalDemoModeEnabled,
+} from "@/lib/demo-mode";
+import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
@@ -44,6 +47,9 @@ export function AppSidebar() {
   // Used to highlight the page the admin is currently on.
   const pathname = usePathname();
   const { setOpenMobile } = useSidebar();
+  const demoMode = isLocalDemoModeEnabled();
+  const clerkReady =
+    Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY) && !demoMode;
 
   return (
     <Sidebar collapsible="icon">
@@ -96,8 +102,12 @@ export function AppSidebar() {
         <SidebarMenu>
           <SidebarMenuItem>
             <div className="flex min-h-11 items-center gap-3 px-2">
-              {process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY ? (
+              {clerkReady ? (
                 <UserButton />
+              ) : demoMode ? (
+                <span className="rounded-full border bg-muted px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                  Demo
+                </span>
               ) : (
                 <span className="text-xs text-muted-foreground">
                   Sign-in setup required

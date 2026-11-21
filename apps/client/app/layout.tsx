@@ -13,9 +13,10 @@ import { MessagingProvider } from "./lib/messaging";
 import { InspectionRequestsProvider } from "./lib/inspection-requests";
 import { AppearanceProvider } from "./lib/appearance-provider";
 import {
-  isClientClerkConfigured,
-  isLocalDemoModeEnabled,
+  getClerkDeploymentEnvironment,
 } from "./lib/clerk-config";
+import { isClientClerkConfigured } from "./lib/clerk-server-config";
+import { isLocalDemoModeEnabled } from "./lib/demo-mode";
 
 const appearanceBootstrap = `(() => {
   try {
@@ -56,6 +57,7 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
+  const deploymentEnvironment = getClerkDeploymentEnvironment();
   const clerkConfigured = isClientClerkConfigured();
   const demoMode = isLocalDemoModeEnabled();
   const app = (
@@ -109,8 +111,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                   Student sign-in unavailable
                 </h1>
                 <p className="text-sm text-muted-foreground" role="alert">
-                  Configure a matching Clerk key pair for this environment.
-                  Production must use Clerk Production keys.
+                  {deploymentEnvironment === "production"
+                    ? "Configure a matching Clerk Production key pair for this environment."
+                    : "Configure a matching Clerk key pair for this deployment."}
                 </p>
               </section>
             </main>
