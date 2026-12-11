@@ -1,6 +1,7 @@
 "use client";
 
 import { useAppAuth } from "./app-auth";
+import { isAuthenticationDisabled } from "./clerk-config";
 import {
   createContext,
   useCallback,
@@ -189,7 +190,11 @@ export function SavedListingsProvider({ children }: { children: ReactNode }) {
   const persistMutation = useCallback(
     async (listingId: string, shouldSave: boolean): Promise<boolean> => {
       if (!isLoaded || !isSignedIn || !userId) {
-        setError("Sign in to save this place.");
+        setError(
+          isAuthenticationDisabled()
+            ? "Saving places is temporarily unavailable."
+            : "Sign in to save this place.",
+        );
         return false;
       }
 
@@ -208,7 +213,11 @@ export function SavedListingsProvider({ children }: { children: ReactNode }) {
       }
       if (!isCurrentAccountRequest(accountScope.current, userId)) return false;
       if (!token) {
-        setError("Sign in to save this place.");
+        setError(
+          isAuthenticationDisabled()
+            ? "Saving places is temporarily unavailable."
+            : "Sign in to save this place.",
+        );
         return false;
       }
 
@@ -273,7 +282,11 @@ export function SavedListingsProvider({ children }: { children: ReactNode }) {
   const toggleSaved = useCallback(
     (id: string): boolean => {
       if (!ready || !isSignedIn || !userId) {
-        setError("Sign in to save this place.");
+        setError(
+          isAuthenticationDisabled()
+            ? "Saving places is temporarily unavailable."
+            : "Sign in to save this place.",
+        );
         return false;
       }
       const currentlySaved = savedIds.has(id);
@@ -294,7 +307,11 @@ export function SavedListingsProvider({ children }: { children: ReactNode }) {
   const removeSaved = useCallback(
     (id: string): boolean => {
       if (!ready || !isSignedIn || !userId) {
-        setError("Sign in to remove this saved place.");
+        setError(
+          isAuthenticationDisabled()
+            ? "Saving places is temporarily unavailable."
+            : "Sign in to remove this saved place.",
+        );
         return false;
       }
       const next = new Set(savedIds);

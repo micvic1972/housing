@@ -1,12 +1,14 @@
 import { auth } from "@clerk/nextjs/server";
 import {
   clerkAdminIsConfigured,
+  isAuthenticationDisabled,
   isAdminUser,
   isLocalDemoModeEnabled,
 } from "./admin-runtime";
 
 export {
   clerkAdminIsConfigured,
+  isAuthenticationDisabled,
   isAdminUser,
   isLocalDemoModeEnabled,
 } from "./admin-runtime";
@@ -15,8 +17,10 @@ export async function getAdminBearerToken(): Promise<
   | { status: "ready"; token: string }
   | { status: "unauthenticated" }
   | { status: "forbidden" }
+  | { status: "disabled" }
   | { status: "misconfigured" }
 > {
+  if (isAuthenticationDisabled()) return { status: "disabled" };
   if (!clerkAdminIsConfigured()) return { status: "misconfigured" };
 
   if (isLocalDemoModeEnabled()) {

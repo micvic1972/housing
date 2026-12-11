@@ -128,3 +128,41 @@ test("discovery rejects invalid pagination instead of querying the database", as
     Reflect.set(prisma.listing, "count", previousCount);
   }
 });
+
+test("disabled authentication allows public listings and blocks listing writes", async () => {
+  const previousAuthMode = process.env.AUTH_MODE;
+  const previousFindMany = prisma.listing.findMany;
+  const previousCount = prisma.listing.count;
+  const previousFindUnique = prisma.listing.findUnique;
+  process.env.AUTH_MODE = "disabled";
+  Reflect.set(prisma.listing, "findMany", async () => []);
+  Reflect.set(prisma.listing, "count", async () => 0);
+  Reflect.set(prisma.listing, "findUnique", async () => null);
+
+  const app = Fastify({ logger: false });
+  try {
+    await app.register(listingRoutes);
+
+    const listings = await app.inject("/listings");
+    assert.equal(listings.statusCode, 200);
+    assert.deepEqual(listings.json().data, []);
+
+    const missingListing = await app.inject("/listings/not-found");
+    assert.equal(missingListing.statusCode, 404);
+
+    const createListing = await app.inject({
+      method: "POST",
+      url: "/listings",
+      payload: {},
+    });
+    assert.equal(createListing.statusCode, 503);
+    assert.equal(createListing.json().code, "AUTHENTICATION_DISABLED");
+  } finally {
+    await app.close();
+    if (previousAuthMode === undefined) delete process.env.AUTH_MODE;
+    else process.env.AUTH_MODE = previousAuthMode;
+    Reflect.set(prisma.listing, "findMany", previousFindMany);
+    Reflect.set(prisma.listing, "count", previousCount);
+    Reflect.set(prisma.listing, "findUnique", previousFindUnique);
+  }
+});

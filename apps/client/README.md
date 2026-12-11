@@ -32,6 +32,16 @@ routes redirect to a setup message rather than exposing the placeholder pages.
 For the default local product-service port, set
 `NEXT_PUBLIC_API_URL=http://localhost:4000` in `.env.local`.
 
+### Temporary public discovery mode
+
+To run discovery without requiring Clerk, explicitly set `AUTH_MODE=disabled`
+for the Student Vercel project and rebuild the deployment. The homepage,
+search, filters, public listing details, and images remain available. Student
+profile, saved listings, messaging, and inspections remain unavailable because
+they require an authenticated identity. Protected backend operations are not
+made public. See [`docs/authentication-restoration.md`](../../docs/authentication-restoration.md)
+for the matching Admin/Render configuration and restoration steps.
+
 ### Vercel Clerk environment configuration
 
 Vercel sets `NODE_ENV=production` for both Production and Preview builds. Key

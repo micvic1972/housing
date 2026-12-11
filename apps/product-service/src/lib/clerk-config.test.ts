@@ -3,8 +3,16 @@ import test from "node:test";
 import {
   getClerkDeploymentEnvironment,
   getClerkVerificationKeys,
+  isAuthenticationDisabled,
   isLocalDemoModeEnabled,
 } from "./clerk-config.js";
+
+test("disabled authentication requires the exact explicit mode", () => {
+  assert.equal(isAuthenticationDisabled("disabled"), true);
+  assert.equal(isAuthenticationDisabled("clerk"), false);
+  assert.equal(isAuthenticationDisabled(undefined), false);
+  assert.equal(isAuthenticationDisabled("DISABLED"), false);
+});
 
 test("production Clerk verification requires a live secret key", () => {
   assert.deepEqual(

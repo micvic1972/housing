@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect } from "react";
 import { MessageCircle, ArrowUpRight } from "lucide-react";
 import { useMessaging } from "../lib/messaging";
+import { isAuthenticationDisabled } from "../lib/clerk-config";
 import styles from "./page.module.css";
 
 function formatDate(value: string): string {
@@ -18,6 +19,7 @@ function formatDate(value: string): string {
 }
 
 export default function MessagesPage() {
+  const authenticationDisabled = isAuthenticationDisabled();
   const { conversations, ready, signedIn, error, refresh } = useMessaging();
 
   useEffect(() => {
@@ -64,11 +66,21 @@ export default function MessagesPage() {
 
       {ready && !signedIn ? (
         <section className={styles.empty} role="status">
-          <h2>Sign in to view your messages</h2>
-          <p>
-            Conversations are private to the student account that started them.
-          </p>
-          <Link href="/sign-in?redirect_url=%2Fmessages">Sign in</Link>
+          {authenticationDisabled ? (
+            <>
+              <h2>Messaging temporarily unavailable</h2>
+              <p>Student messaging is unavailable while authentication is disabled.</p>
+              <Link href="/">Continue browsing accommodation</Link>
+            </>
+          ) : (
+            <>
+              <h2>Sign in to view your messages</h2>
+              <p>
+                Conversations are private to the student account that started them.
+              </p>
+              <Link href="/sign-in?redirect_url=%2Fmessages">Sign in</Link>
+            </>
+          )}
         </section>
       ) : null}
 

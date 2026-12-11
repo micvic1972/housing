@@ -1,5 +1,8 @@
 import { NextResponse } from "next/server";
-import { getAdminBearerToken } from "./admin-authorization";
+import {
+  getAdminBearerToken,
+  isAuthenticationDisabled,
+} from "./admin-authorization";
 
 type ProxyOptions = {
   method?: "GET" | "POST" | "PATCH" | "DELETE";
@@ -11,6 +14,16 @@ export async function proxyProductService(
   path: string,
   { method = "GET", body, contentType }: ProxyOptions = {},
 ) {
+  if (isAuthenticationDisabled()) {
+    return NextResponse.json(
+      {
+        error: "Authentication is disabled; administrator access is unavailable.",
+        code: "AUTHENTICATION_DISABLED",
+      },
+      { status: 503 },
+    );
+  }
+
   const apiBase =
     process.env.PRODUCT_SERVICE_API_URL ??
     (process.env.NODE_ENV === "development"
@@ -24,6 +37,15 @@ export async function proxyProductService(
   }
 
   const access = await getAdminBearerToken();
+  if (access.status === "disabled") {
+    return NextResponse.json(
+      {
+        error: "Authentication is disabled; administrator access is unavailable.",
+        code: "AUTHENTICATION_DISABLED",
+      },
+      { status: 503 },
+    );
+  }
   if (access.status === "misconfigured") {
     return NextResponse.json(
       { error: "Clerk admin authentication is not configured on the server." },

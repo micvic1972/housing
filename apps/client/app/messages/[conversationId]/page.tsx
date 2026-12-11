@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useAppAuth } from "../../lib/app-auth";
+import { isAuthenticationDisabled } from "../../lib/clerk-config";
 import { FormEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ArrowLeft, Send } from "lucide-react";
 import {
@@ -14,6 +15,7 @@ import { getRetryMessage, type RetryMessage } from "../../lib/message-retry";
 import styles from "../page.module.css";
 
 export default function ConversationPage() {
+  const authenticationDisabled = isAuthenticationDisabled();
   const params = useParams<{ conversationId: string }>();
   const { isLoaded, isSignedIn, userId } = useAppAuth("student");
   const [draft, setDraft] = useState("");
@@ -192,8 +194,17 @@ export default function ConversationPage() {
     return (
       <main className={styles.page}>
         <section className={styles.empty}>
-          <h1>Sign in to view this conversation</h1>
-          <Link href="/sign-in?redirect_url=%2Fmessages">Sign in</Link>
+          {authenticationDisabled ? (
+            <>
+              <h1>Messaging temporarily unavailable</h1>
+              <Link href="/">Continue browsing accommodation</Link>
+            </>
+          ) : (
+            <>
+              <h1>Sign in to view this conversation</h1>
+              <Link href="/sign-in?redirect_url=%2Fmessages">Sign in</Link>
+            </>
+          )}
         </section>
       </main>
     );

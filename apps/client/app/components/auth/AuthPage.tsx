@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { SignIn, SignUp } from "@clerk/nextjs";
+import { isAuthenticationDisabled } from "../../lib/clerk-config";
 import { isClientClerkConfigured } from "../../lib/clerk-server-config";
 import { isLocalDemoModeEnabled } from "../../lib/demo-mode";
 import styles from "./AuthPage.module.css";
@@ -9,6 +11,8 @@ interface AuthPageProps {
 }
 
 export default function AuthPage({ mode }: AuthPageProps) {
+  if (isAuthenticationDisabled()) redirect("/");
+
   const configured = isClientClerkConfigured();
   const demoMode = isLocalDemoModeEnabled();
   const isSignIn = mode === "sign-in";

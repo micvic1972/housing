@@ -5,6 +5,7 @@ import { resolveClerkAuthorizedParties } from "../lib/cors-config.js";
 import {
   getClerkVerificationKeys,
   getDemoTokenRoleAndUser,
+  isAuthenticationDisabled,
   isLocalDemoModeEnabled,
 } from "../lib/clerk-config.js";
 
@@ -12,6 +13,13 @@ export async function requireClerkAdmin(
   request: FastifyRequest,
   reply: FastifyReply,
 ) {
+  if (isAuthenticationDisabled()) {
+    return reply.code(503).send({
+      error: "Authentication is disabled",
+      code: "AUTHENTICATION_DISABLED",
+    });
+  }
+
   const authorization = request.headers.authorization;
   if (
     typeof authorization === "string" &&

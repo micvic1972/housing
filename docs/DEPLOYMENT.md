@@ -15,7 +15,10 @@ migrations and must be applied only after checking the target database.
   a certificate-chain error. Do not deploy until the Supabase-provided CA is
   configured and a read-only connection succeeds with certificate verification
   enabled. See the current recheck in `UNINEST_ENGINEERING_HANDOFF.md`.
-- Configure production Clerk keys and the trusted administrator user ID.
+- Either configure production Clerk keys and trusted administrator IDs, or
+  explicitly enable the temporary `AUTH_MODE=disabled` mode in all three
+  services. See [authentication restoration](./authentication-restoration.md);
+  disabled mode preserves public listing reads and blocks protected operations.
 - Configure the Render API before the Vercel projects; use its HTTPS service
   URL in both apps.
 - The Render build command runs Prisma generation. `DATABASE_URL` or

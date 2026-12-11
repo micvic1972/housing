@@ -5,6 +5,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  env:
+    process.env.AUTH_MODE === "disabled"
+      ? { AUTH_MODE: "disabled" }
+      : {},
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "://unsplash.com" },

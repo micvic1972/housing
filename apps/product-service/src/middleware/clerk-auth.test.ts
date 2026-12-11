@@ -168,6 +168,42 @@ test("production middleware rejects test Clerk secret configuration", async (t) 
   assert.equal((await app.inject("/admin")).statusCode, 503);
 });
 
+test("disabled authentication keeps public handlers available and blocks protected handlers", async (t) => {
+  const previousAuthMode = process.env.AUTH_MODE;
+  process.env.AUTH_MODE = "disabled";
+
+  const app = Fastify({ logger: false });
+  app.get("/public", async () => ({ data: [] }));
+  app.get("/student", { preHandler: requireClerkUser }, async () => ({
+    private: true,
+  }));
+  app.get("/admin", { preHandler: requireClerkAdmin }, async () => ({
+    private: true,
+  }));
+  app.post("/admin/write", { preHandler: requireClerkAdmin }, async () => ({
+    written: true,
+  }));
+
+  t.after(async () => {
+    await app.close();
+    if (previousAuthMode === undefined) delete process.env.AUTH_MODE;
+    else process.env.AUTH_MODE = previousAuthMode;
+  });
+
+  assert.equal((await app.inject("/public")).statusCode, 200);
+  for (const response of [
+    await app.inject("/student"),
+    await app.inject("/admin"),
+    await app.inject({ method: "POST", url: "/admin/write" }),
+  ]) {
+    assert.equal(response.statusCode, 503);
+    assert.deepEqual(response.json(), {
+      error: "Authentication is disabled",
+      code: "AUTHENTICATION_DISABLED",
+    });
+  }
+});
+
 test("production middleware rejects local demo tokens", async (t) => {
   const previous = {
     nodeEnv: process.env.NODE_ENV,

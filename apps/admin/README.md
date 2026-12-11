@@ -39,6 +39,16 @@ Clerk sign-in alone does not grant admin access. Keep the account allowlist
 limited to trusted administrators, and disable public sign-up in Clerk if
 account creation should be invitation-only.
 
+### Temporary authentication-disabled mode
+
+Set `AUTH_MODE=disabled` in this Vercel project to display an
+administrator-access-disabled notice without mounting Clerk or exposing the
+dashboard. Admin API operations return HTTP 503 with
+`AUTHENTICATION_DISABLED`; they are not made public. Apply the same mode to the
+Product Service when Student private operations are also being disabled. See
+[`docs/authentication-restoration.md`](../../docs/authentication-restoration.md)
+for complete environment and restoration instructions.
+
 ## Vercel environments
 
 Set `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY` separately in

@@ -7,6 +7,7 @@ import {
   useInspectionRequests,
   type InspectionRequest,
 } from "../lib/inspection-requests";
+import { isAuthenticationDisabled } from "../lib/clerk-config";
 import styles from "./page.module.css";
 
 const statusLabels: Record<InspectionRequest["status"], string> = {
@@ -134,6 +135,7 @@ function InspectionCard({
 }
 
 export default function InspectionPage() {
+  const authenticationDisabled = isAuthenticationDisabled();
   const {
     requests: inspections,
     ready,
@@ -255,8 +257,17 @@ export default function InspectionPage() {
       ) : null}
       {ready && !signedIn ? (
         <section className={styles.empty} role="status">
-          <p>Sign in to see inspection requests connected to your account.</p>
-          <Link href="/sign-in?redirect_url=%2Finspection">Sign in</Link>
+          {authenticationDisabled ? (
+            <>
+              <p>Inspection requests are temporarily unavailable.</p>
+              <Link href="/">Continue browsing accommodation</Link>
+            </>
+          ) : (
+            <>
+              <p>Sign in to see inspection requests connected to your account.</p>
+              <Link href="/sign-in?redirect_url=%2Finspection">Sign in</Link>
+            </>
+          )}
         </section>
       ) : null}
       {ready && signedIn && (!error || inspections.length > 0) ? (

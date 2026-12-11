@@ -44,6 +44,7 @@ import {
   getListingStatusLabel,
   isListingUnavailable,
 } from "../../../lib/listing-status";
+import { isAuthenticationDisabled } from "../../../lib/clerk-config";
 import { useInspectionRequests } from "../../../lib/inspection-requests";
 import { useMessaging } from "../../../lib/messaging";
 import { getApiErrorMessage } from "../../../lib/api-errors";
@@ -493,6 +494,7 @@ export default function ListingDetail({
   listing: Listing;
   presentation?: "sheet" | "page";
 }) {
+  const authenticationDisabled = isAuthenticationDisabled();
   const [tab, setTab] = useState<TabId>("overview");
   const [actionMessage, setActionMessage] = useState<string | null>(null);
   const [inspectionTime, setInspectionTime] = useState("");
@@ -700,7 +702,11 @@ export default function ListingDetail({
             becomes an appointment.
           </p>
         </div>
-        {activeInspection ? (
+        {authenticationDisabled ? (
+          <p className={styles.actionState} role="status">
+            Inspection requests are temporarily unavailable.
+          </p>
+        ) : activeInspection ? (
           <>
             <p className={styles.actionState} role="status">
               Inspection {activeInspection.status} ·{" "}
@@ -798,7 +804,11 @@ export default function ListingDetail({
             </button>
           </>
         )}
-        {messagesSignedIn ? (
+        {authenticationDisabled ? (
+          <p className={styles.actionState} role="status">
+            Messaging is temporarily unavailable.
+          </p>
+        ) : messagesSignedIn ? (
           <button
             type="button"
             className={styles.actionSecondary}

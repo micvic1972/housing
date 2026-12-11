@@ -7,6 +7,7 @@ import {
 import {
   isClientClerkConfigured,
 } from "./app/lib/clerk-server-config";
+import { isAuthenticationDisabled } from "./app/lib/clerk-config";
 import { isLocalDemoModeEnabled } from "./app/lib/demo-mode";
 
 const protectedPaths = ["/inspection", "/messages", "/profile"];
@@ -35,6 +36,10 @@ const clerkProxy = clerkMiddleware(async (auth, request) => {
 
 export default function proxy(request: NextRequest, event: NextFetchEvent) {
   if (!isProtectedPath(request.nextUrl.pathname)) {
+    return NextResponse.next();
+  }
+
+  if (isAuthenticationDisabled()) {
     return NextResponse.next();
   }
 

@@ -9,11 +9,13 @@ import { FiltersProvider } from "./components/filter/FilterProvider";
 import { ListingsProvider } from "./lib/listings-provider";
 import { SavedListingsProvider } from "./lib/saved-listings";
 import { StudentActivityProvider } from "./lib/student-activity";
+import { AppAuthProvider } from "./lib/app-auth";
 import { MessagingProvider } from "./lib/messaging";
 import { InspectionRequestsProvider } from "./lib/inspection-requests";
 import { AppearanceProvider } from "./lib/appearance-provider";
 import {
   getClerkDeploymentEnvironment,
+  isAuthenticationDisabled,
 } from "./lib/clerk-config";
 import { isClientClerkConfigured } from "./lib/clerk-server-config";
 import { isLocalDemoModeEnabled } from "./lib/demo-mode";
@@ -58,22 +60,31 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   const deploymentEnvironment = getClerkDeploymentEnvironment();
+  const authenticationDisabled = isAuthenticationDisabled();
   const clerkConfigured = isClientClerkConfigured();
   const demoMode = isLocalDemoModeEnabled();
   const app = (
-    <FiltersProvider>
-      <ListingsProvider>
-        <SavedListingsProvider>
-          <StudentActivityProvider>
-            <MessagingProvider>
-              <InspectionRequestsProvider enabled={clerkConfigured}>
-                <AppShell>{children}</AppShell>
-              </InspectionRequestsProvider>
-            </MessagingProvider>
-          </StudentActivityProvider>
-        </SavedListingsProvider>
-      </ListingsProvider>
-    </FiltersProvider>
+    <AppAuthProvider
+      mode={
+        authenticationDisabled ? "disabled" : demoMode ? "demo" : "clerk"
+      }
+    >
+      <FiltersProvider>
+        <ListingsProvider>
+          <SavedListingsProvider>
+            <StudentActivityProvider>
+              <MessagingProvider>
+                <InspectionRequestsProvider
+                  enabled={clerkConfigured && !authenticationDisabled}
+                >
+                  <AppShell>{children}</AppShell>
+                </InspectionRequestsProvider>
+              </MessagingProvider>
+            </StudentActivityProvider>
+          </SavedListingsProvider>
+        </ListingsProvider>
+      </FiltersProvider>
+    </AppAuthProvider>
   );
 
   return (
@@ -90,7 +101,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           dangerouslySetInnerHTML={{ __html: appearanceBootstrap }}
         />
         <AppearanceProvider>
-          {demoMode ? (
+          {authenticationDisabled ? (
+            app
+          ) : demoMode ? (
             app
           ) : clerkConfigured ? (
             <ClerkProvider

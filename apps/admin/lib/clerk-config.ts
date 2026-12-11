@@ -3,6 +3,12 @@ export type ClerkDeploymentEnvironment =
   | "preview"
   | "development";
 
+export function isAuthenticationDisabled(
+  authMode = process.env.AUTH_MODE,
+): boolean {
+  return authMode === "disabled";
+}
+
 export function getClerkDeploymentEnvironment(
   vercelEnv = process.env.VERCEL_ENV,
   nodeEnv = process.env.NODE_ENV,

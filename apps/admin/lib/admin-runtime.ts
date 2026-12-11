@@ -1,8 +1,12 @@
 import "server-only";
-import { isClerkKeyPairAllowed } from "./clerk-config";
+import {
+  isAuthenticationDisabled,
+  isClerkKeyPairAllowed,
+} from "./clerk-config";
 import { isLocalDemoModeEnabled } from "./demo-mode";
 
 export { isClerkKeyPairAllowed } from "./clerk-config";
+export { isAuthenticationDisabled } from "./clerk-config";
 export { isLocalDemoModeEnabled } from "./demo-mode";
 
 export function configuredAdminIds(): string[] {
@@ -16,6 +20,8 @@ export function configuredAdminIds(): string[] {
 }
 
 export function clerkAdminIsConfigured(): boolean {
+  if (isAuthenticationDisabled()) return false;
+
   return Boolean(
     (isClerkKeyPairAllowed(
       process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY,

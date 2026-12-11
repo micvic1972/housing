@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   getClerkDeploymentEnvironment,
+  isAuthenticationDisabled,
   isClerkKeyPairAllowed,
 } from "../lib/clerk-config.ts";
 import { isLocalDemoModeEnabled } from "../lib/demo-mode.ts";
@@ -75,6 +76,13 @@ test("Vercel Preview is distinguished from NODE_ENV production", () => {
   assert.equal(getClerkDeploymentEnvironment("preview", "production"), "preview");
   assert.equal(getClerkDeploymentEnvironment("production", "production"), "production");
   assert.equal(getClerkDeploymentEnvironment("", "production"), "production");
+});
+
+test("disabled authentication is enabled only by the explicit mode", () => {
+  assert.equal(isAuthenticationDisabled("disabled"), true);
+  assert.equal(isAuthenticationDisabled("clerk"), false);
+  assert.equal(isAuthenticationDisabled(undefined), false);
+  assert.equal(isAuthenticationDisabled("DISABLED"), false);
 });
 
 test("admin demo mode is restricted to local development", () => {

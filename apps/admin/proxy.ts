@@ -2,6 +2,7 @@ import { clerkMiddleware } from "@clerk/nextjs/server";
 import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
 import {
   clerkAdminIsConfigured,
+  isAuthenticationDisabled,
   isAdminUser,
   isLocalDemoModeEnabled,
 } from "./lib/admin-authorization";
@@ -44,6 +45,10 @@ const clerkProxy = clerkMiddleware(async (auth, request) => {
 });
 
 export default function proxy(request: NextRequest, event: NextFetchEvent) {
+  if (isAuthenticationDisabled()) {
+    return NextResponse.next();
+  }
+
   if (isLocalDemoModeEnabled()) {
     return NextResponse.next();
   }
